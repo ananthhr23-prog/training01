@@ -1,25 +1,13 @@
-# Starter pipeline
-- task: Docker@2
-  inputs:
-    containerRegistry: 'ananth'
-    repository: '$(repository)'
-    command: 'buildAndPush'
-    Dockerfile: '$(dockerfilepath)'
-    buildContext: '$(buildcontext)'
-    tags: '$(tag)'
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
 
 trigger:
 - main
 
 pool:
-  name: saipool
+  name: all-team-pool
 
 variables:
-  dockerRegisteryServiceConnection: '9f48acb1-c9ee-4282-85f1-5adda82944d1'
-  repository: 'ananth01'
+  dockerRegisteryServiceConnection: 'all-svc-doc'
+  repository: 'all-team'
   containerRegistery: 'offinregistry.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
   buildcontext : '$(Build.Sourcesdirectory)'
@@ -34,9 +22,8 @@ stages:
         steps:
            - task: Docker@2
              inputs:
-               containerRegistry: 'sai connection'
-               repository: '$(repository)'
+               containerRegistry: 'all-svc-doc'
+               repository: 'all-team'
                command: 'buildAndPush'
-               Dockerfile: '$(dockerfilePath)'
-               buildContext: '$(buildcontext)'
-               tags: '$(tag)'
+               Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+               buildContext: '$(Build.SourcesDirectory)'
