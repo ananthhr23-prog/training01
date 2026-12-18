@@ -39,7 +39,35 @@ stages:
       - job: deployjob
         displayName: deployment stage
         steps:
+
+           # INSTALL HELM
+           - task: HelmInstaller@1
+             displayName: Install Helm
+             inputs:
+               helmVersionToInstall: '3.16.4'
+
+           # INSTALL KUBECTL
+           - task: KubectlInstaller@0
+             displayName: Install kubectl
+             inputs:
+               kubectlVersion: 'latest'
+
+           # CREATE NAMESPACE
            - task: KubernetesManifest@1
+             displayName: Create Namespace
+             inputs:
+               action: 'deploy'
+               connectionType: 'azureResourceManager'
+               azureSubscriptionConnection: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
+               azureResourceGroup: 'OFFLINE-RGP'
+               kubernetesCluster: 'holcim-aks'
+               namespace: 'default'
+               manifests: |
+                 $(Build.SourcesDirectory)/ns.yaml
+
+           # DEPLOY APPLICATION
+           - task: KubernetesManifest@1
+             displayName: Deploy Application to AKS
              inputs:
                action: 'deploy'
                connectionType: 'azureResourceManager'
@@ -48,23 +76,4 @@ stages:
                kubernetesCluster: 'holcim-aks'
                namespace: 'offin'
                manifests: |
-                $(Build.SourcesDirectory)/ns.yaml
-                $(Build.SourcesDirectory)/deploy.yaml
-
-               
-               containers: |
-                 # INSTALL HELM
-                                 - task: HelmInstaller@1
-                                   displayName: Install Helm
-                                   inputs:
-                                     helmVersionToInstall: '3.16.4'
-                 
-                                 # INSTALL KUBECTL
-                                 - task: KubectlInstaller@0
-                                   displayName: Install kubectl
-                                   inputs:
-                                     kubectlVersion: 'latest'
-                 
-                                 # DEPLOY APPLICATION
-                                 - task: KubernetesManifest@1
-                                   displayName: Deploy Application to AKS
+                 $(Build.SourcesDirectory)/deploy.yaml
