@@ -14,6 +14,9 @@ variables:
   tag : '$(Build.BuildId)'
 
 stages:
+
+#dockerbuild stage - 1
+
   - stage:
     displayName: dockerbuild
     jobs:
@@ -27,3 +30,41 @@ stages:
                command: 'buildAndPush'
                Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
                buildContext: '$(Build.SourcesDirectory)'
+
+#deployment stage -2
+
+  - stage:
+    displayName: deploy
+    jobs:
+      - job: deployjob
+        displayName: deployment stage
+        steps:
+           - task: KubernetesManifest@1
+             inputs:
+               action: 'deploy'
+               connectionType: 'azureResourceManager'
+               azureSubscriptionConnection: 'Azure subscription 1(0b005ebc-8569-4c12-9d17-4774bb6f7012)'
+               azureResourceGroup: 'OFFLINE-RGP'
+               kubernetesCluster: 'holcim-aks'
+               namespace: 'offin'
+               manifests: |
+                $(Build.SourcesDirectory)/ns.yaml
+                $(Build.SourcesDirectory)/deploy.yaml
+
+               
+               containers: |
+                 # INSTALL HELM
+                                 - task: HelmInstaller@1
+                                   displayName: Install Helm
+                                   inputs:
+                                     helmVersionToInstall: '3.16.4'
+                 
+                                 # INSTALL KUBECTL
+                                 - task: KubectlInstaller@0
+                                   displayName: Install kubectl
+                                   inputs:
+                                     kubectlVersion: 'latest'
+                 
+                                 # DEPLOY APPLICATION
+                                 - task: KubernetesManifest@1
+                                   displayName: Deploy Application to AKS
